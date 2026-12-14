@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tractor Hisab Kitab - ट्रैक्टर हिसाब</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Devanagari -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons for clean agricultural/UI icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+            background-color: #f2f5f2;
+            color: #1a241a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom scrollbar for sleek mobile feel */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e8eee8;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2e7d32;
+            border-radius: 10px;
+        }
+        /* High contrast focus states for outdoor visibility */
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #1b5e20 !important;
+            box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.2);
+        }
+        .tractor-gradient {
+            background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%);
+        }
+        .amber-gradient {
+            background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+        }
+        .tab-active {
+            color: #1b5e20;
+            background-color: #e8f5e9;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="pb-24 select-none sm:select-auto">
+
+    <!-- ==================== AUTH SCREEN (LOGIN / REGISTER / RESET) ==================== -->
+    <div id="auth-screen" class="min-h-screen flex flex-col justify-center items-center px-4 py-8 bg-gradient-to-b from-green-950 via-green-900 to-green-800">
+        <div class="w-full max-w-md space-y-5">
+            <!-- Brand Header -->
+            <div class="text-center text-white space-y-2">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-amber-400 text-green-950 shadow-lg mx-auto">
+                    <i class="ph-fill ph-tractor text-4xl"></i>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Tractor Hisab Kitab</h1>
+                <p class="text-xs sm:text-sm text-green-100 font-medium">खेती-बाड़ी व जुताई का डिजिटल खाता</p>
+            </div>
+
+            <!-- Auth Card -->
+            <div class="bg-white rounded-3xl shadow-2xl p-5 sm:p-6 space-y-4">
+                <!-- Tabs: Login vs Signup -->
+                <div id="auth-tabs" class="grid grid-cols-2 gap-1.5 bg-gray-100 p-1.5 rounded-2xl">
+                    <button type="button" onclick="switchAuthMode('login')" id="auth-tab-login"
+                        class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-green-800 text-white shadow-xs transition">
+                        Login Karein
+                    </button>
+                    <button type="button" onclick="switchAuthMode('register')" id="auth-tab-register"
+                        class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-gray-600 hover:text-gray-900 transition">
+                        Naya Account
+                    </button>
+                </div>
+
+                <!-- Error / Info Banner -->
+                <div id="auth-alert" class="hidden p-3 rounded-xl text-xs font-bold border"></div>
+
+                <!-- Form 1: LOGIN -->
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Mobile Number (मोबाइल नंबर) *</label>
+                        <div class="flex items-center bg-gray-50 border border-gray-300 rounded-xl overflow-hidden focus-within:border-green-800 focus-within:ring-2 focus-within:ring-green-800/20">
+                            <span class="px-3 py-3 text-sm font-extrabold text-gray-600 bg-gray-100 border-r border-gray-300">+91</span>
+                            <input type="tel" id="login-phone" required maxlength="10" pattern="[0-9]{10}" placeholder="10 ank ka number dalein"
+                                class="w-full px-3 py-3 text-base font-bold bg-transparent focus:shadow-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-bold text-gray-700">Password (पासवर्ड) *</label>
+                            <button type="button" onclick="switchAuthMode('reset')" class="text-[11px] font-bold text-green-700 hover:underline">
+                                Password Bhool Gaye?
+                            </button>
+                        </div>
+                        <div class="relative">
+                            <input type="password" id="login-password" required minlength="4" placeholder="Apna password dalein"
+                                class="w-full pl-3.5 pr-11 py-3 text-base font-bold bg-gray-50 border border-gray-300 rounded-xl">
+                            <button type="button" onclick="togglePasswordVisibility('login-password', 'login-eye')"
+                                class="absolute right-3 top-3 text-gray-500 hover:text-gray-800 p-0.5">
+                                <i id="login-eye" class="ph-bold ph-eye text-xl"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full tractor-gradient hover:opacity-95 active:scale-[0.99] transition text-white font-extrabold text-base py-3.5 rounded-2xl shadow-lg shadow-green-900/20 flex items-center justify-center gap-2">
+                        <i class="ph-bold ph-sign-in text-xl text-amber-300"></i>
+                        <span>Login Karein</span>
+                    </button>
+
+                    <!-- Quick Demo Login Option -->
+                    <div class="pt-2 border-t border-gray-100 text-center space-y-2">
+                        <p class="text-[11px] text-gray-500">App turant check karne ke liye:</p>
+                        <button type="button" onclick="loginWithDemoAccount()"
+                            class="w-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+                            <i class="ph-fill ph-lightning text-amber-600 text-base"></i>
+                            <span>Demo Account se Login Karein (9876543210)</span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Form 2: REGISTER (NAYA ACCOUNT) -->
+                <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Aapka Naam / Tractor Agency *</label>
+                        <input type="text" id="reg-name" required placeholder="Jaise: Rajesh Tractor Service"
+                            class="w-full px-3.5 py-3 text-sm font-bold bg-gray-50 border border-gray-300 rounded-xl">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Mobile Number (10 Ank) *</label>
+                        <div class="flex items-center bg-gray-50 border border-gray-300 rounded-xl overflow-hidden focus-within:border-green-800 focus-within:ring-2 focus-within:ring-green-800/20">
+                            <span class="px-3 py-3 text-sm font-extrabold text-gray-600 bg-gray-100 border-r border-gray-300">+91</span>
+                            <input type="tel" id="reg-phone" required maxlength="10" pattern="[0-9]{10}" placeholder="9876543210"
+                                class="w-full px-3 py-3 text-base font-bold bg-transparent focus:shadow-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Naya Password Banayein (Kam se kam 4 ank) *</label>
+                        <div class="relative">
+                            <input type="password" id="reg-password" required minlength="4" placeholder="Password likhein"
+                                class="w-full pl-3.5 pr-11 py-3 text-base font-bold bg-gray-50 border border-gray-300 rounded-xl">
+                            <button type="button" onclick="togglePasswordVisibility('reg-password', 'reg-eye')"
+                                class="absolute right-3 top-3 text-gray-500 hover:text-gray-800 p-0.5">
+                                <i id="reg-eye" class="ph-bold ph-eye text-xl"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full tractor-gradient hover:opacity-95 active:scale-[0.99] transition text-white font-extrabold text-base py-3.5 rounded-2xl shadow-lg shadow-green-900/20 flex items-center justify-center gap-2">
+                        <i class="ph-bold ph-user-plus text-xl text-amber-300"></i>
+                        <span>Naya Account Banayein</span>
+                    </button>
+                </form>
+
+                <!-- Form 3: RESET PASSWORD -->
+                <form id="reset-form" onsubmit="handlePasswordReset(event)" class="hidden space-y-3.5">
+                    <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+                        <h3 class="text-sm font-extrabold text-green-900">Naya Password Set Karein</h3>
+                        <button type="button" onclick="switchAuthMode('login')" class="text-xs font-bold text-gray-500 hover:text-gray-800">
+                            ← Wapas Login
+                        </button>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Registered Mobile Number *</label>
+                        <div class="flex items-center bg-gray-50 border border-gray-300 rounded-xl overflow-hidden">
+                            <span class="px-3 py-3 text-sm font-extrabold text-gray-600 bg-gray-100 border-r border-gray-300">+91</span>
+                            <input type="tel" id="reset-phone" required maxlength="10" pattern="[0-9]{10}" placeholder="Apna number dalein"
+                                class="w-full px-3 py-3 text-base font-bold bg-transparent focus:shadow-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Naya Password *</label>
+                        <div class="relative">
+                            <input type="password" id="reset-password" required minlength="4" placeholder="Naya password likhein"
+                                class="w-full pl-3.5 pr-11 py-3 text-base font-bold bg-gray-50 border border-gray-300 rounded-xl">
+                            <button type="button" onclick="togglePasswordVisibility('reset-password', 'reset-eye')"
+                                class="absolute right-3 top-3 text-gray-500 hover:text-gray-800 p-0.5">
+                                <i id="reset-eye" class="ph-bold ph-eye text-xl"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full amber-gradient text-green-950 font-extrabold text-base py-3.5 rounded-2xl shadow-md flex items-center justify-center gap-2">
+                        <i class="ph-bold ph-key text-xl"></i>
+                        <span>Password Badlein</span>
+                    </button>
+                </form>
+            </div>
+
+            <p class="text-center text-[11px] text-green-200/80">
+                Aapka hisab-kitab aapke number ke saath is phone mein surakshit rahega.
+            </p>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APP CONTAINER (SHOWN AFTER LOGIN) ==================== -->
+    <div id="app-shell" class="hidden">
+
+    <!-- Top Header -->
+    <header class="tractor-gradient text-white sticky top-0 z-30 shadow-md">
+        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="bg-amber-400 text-green-950 p-2 rounded-xl shadow-sm shrink-0">
+                    <i class="ph-fill ph-tractor text-2xl"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 id="header-owner-name" class="text-base sm:text-lg font-extrabold tracking-tight leading-tight truncate">Tractor Hisab</h1>
+                    <p id="header-owner-phone" class="text-[11px] text-green-100 font-medium truncate">+91 0000000000</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="openBackupModal()" class="bg-white/15 hover:bg-white/25 active:scale-95 transition px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1 border border-white/20" title="Data Backup">
+                    <i class="ph-bold ph-cloud-arrow-down text-base text-amber-300"></i>
+                    <span class="hidden sm:inline">Backup</span>
+                </button>
+                <button onclick="handleLogout()" class="bg-red-500/25 hover:bg-red-500/40 active:scale-95 transition px-2.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 border border-red-300/30 text-white" title="Logout Karein">
+                    <i class="ph-bold ph-sign-out text-base text-amber-200"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-3xl mx-auto px-3.5 pt-4 space-y-4">
+
+        <!-- Dashboard Summary Cards (Always visible for quick glance) -->
+        <section class="grid grid-cols-3 gap-2.5">
+            <div class="bg-white p-3 rounded-2xl shadow-sm border border-green-100 flex flex-col justify-between">
+                <span class="text-[11px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">Kul Kamai</span>
+                <span id="dash-total" class="text-base sm:text-xl font-extrabold text-gray-900 mt-1">₹0</span>
+                <span class="text-[10px] text-gray-400 mt-0.5">कुल काम</span>
+            </div>
+            <div class="bg-white p-3 rounded-2xl shadow-sm border border-green-100 flex flex-col justify-between">
+                <span class="text-[11px] sm:text-xs font-semibold text-green-700 uppercase tracking-wider">Jama (Paid)</span>
+                <span id="dash-paid" class="text-base sm:text-xl font-extrabold text-green-700 mt-1">₹0</span>
+                <span class="text-[10px] text-green-600/70 mt-0.5">नकद मिला</span>
+            </div>
+            <div class="bg-amber-50 p-3 rounded-2xl shadow-sm border border-amber-200 flex flex-col justify-between">
+                <span class="text-[11px] sm:text-xs font-bold text-amber-800 uppercase tracking-wider">Kul Baki</span>
+                <span id="dash-due" class="text-base sm:text-xl font-extrabold text-red-600 mt-1">₹0</span>
+                <span class="text-[10px] text-amber-700 mt-0.5">लेना बाकी</span>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 1: NAYA KAAM (NEW WORK ENTRY) ==================== -->
+        <section id="view-entry" class="space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 p-4 sm:p-5">
+                <div class="flex items-center justify-between mb-4 pb-2.5 border-b border-gray-100">
+                    <h2 class="text-lg font-extrabold text-green-900 flex items-center gap-2">
+                        <i class="ph-fill ph-plus-circle text-green-700 text-xl"></i>
+                        Naya Kaam Jodein
+                    </h2>
+                    <input type="date" id="entry-date" class="text-xs sm:text-sm font-semibold bg-gray-50 border border-gray-300 rounded-xl px-2.5 py-1.5 text-gray-700">
+                </div>
+
+                <form id="work-form" class="space-y-4" onsubmit="handleSaveWork(event)">
+                    <!-- Farmer Details -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Kisan ka Naam (किसान का नाम) *</label>
+                            <input type="text" id="farmer-name" list="farmer-suggestions" required placeholder="Jaise: Ramesh Yadav" oninput="autoFillFarmerDetails()"
+                                class="w-full px-3.5 py-3 text-base font-semibold bg-gray-50 border border-gray-300 rounded-xl">
+                            <datalist id="farmer-suggestions"></datalist>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Gaon (गाँव)</label>
+                                <input type="text" id="farmer-village" placeholder="Gaon ka naam"
+                                    class="w-full px-3 py-3 text-sm font-medium bg-gray-50 border border-gray-300 rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Mobile No.</label>
+                                <input type="tel" id="farmer-phone" placeholder="98765..." maxlength="10"
+                                    class="w-full px-3 py-3 text-sm font-medium bg-gray-50 border border-gray-300 rounded-xl">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Equipment Selection (Big Touch Cards) -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-bold text-gray-700">Auzaar / Machine Chunein *</label>
+                            <button type="button" onclick="switchTab('rates')" class="text-xs font-bold text-green-700 underline">Rate Badlein</button>
+                        </div>
+                        <div id="equipment-selector" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Quantity / Time Input (Dynamic based on equipment unit) -->
+                    <div class="bg-green-50/70 border border-green-200 rounded-2xl p-3.5 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div id="selected-eq-icon" class="w-10 h-10 rounded-xl bg-white border border-green-200 flex items-center justify-center p-1.5 shrink-0 shadow-2xs">
+                                    <!-- SVG injected via JS -->
+                                </div>
+                                <span id="selected-eq-label" class="text-sm font-extrabold text-green-900">Cultivator</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-green-200 shrink-0">
+                                <span class="text-xs text-gray-500 font-semibold">Rate: ₹</span>
+                                <input type="number" id="entry-rate" step="any" min="0" oninput="calculateTotal()"
+                                    class="w-16 text-sm font-extrabold text-green-800 text-right bg-transparent focus:shadow-none">
+                                <span id="entry-unit-text" class="text-xs text-gray-500 font-semibold">/bigha</span>
+                            </div>
+                        </div>
+
+                        <!-- Bigha & Biswa Input (20 Biswa = 1 Bigha) -->
+                        <div id="bigha-input-box" class="space-y-2">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-700 mb-1">Bigha (बीघा)</label>
+                                    <div class="relative">
+                                        <input type="number" id="input-bigha" min="0" step="1" value="1" oninput="calculateTotal()"
+                                            class="w-full px-3.5 py-2.5 text-lg font-extrabold bg-white border border-gray-300 rounded-xl">
+                                        <span class="absolute right-3 top-3 text-xs font-bold text-green-700">Bigha</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-700 mb-1">Biswa (बिस्वा 0-19)</label>
+                                    <div class="relative">
+                                        <input type="number" id="input-biswa" min="0" max="19" step="1" value="0" oninput="calculateTotal()"
+                                            class="w-full px-3.5 py-2.5 text-lg font-extrabold bg-white border border-gray-300 rounded-xl">
+                                        <span class="absolute right-3 top-3 text-xs font-bold text-amber-700">Biswa</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="calc-breakdown" class="text-xs font-bold text-green-800 bg-white/80 px-3 py-1.5 rounded-xl border border-green-200/80 flex items-center justify-between">
+                                <span>1 Bigha 0 Biswa = 1.00 Bigha</span>
+                                <span class="text-[11px] text-gray-500">(20 Biswa = 1 Bigha)</span>
+                            </div>
+                        </div>
+
+                        <!-- Quantity Input (Trips) -->
+                        <div id="qty-input-box" class="hidden">
+                            <label id="qty-label" class="block text-xs font-bold text-gray-700 mb-1">Kitne Trip / Chakkar?</label>
+                            <input type="number" id="input-qty" step="0.5" min="0.5" value="1" oninput="calculateTotal()"
+                                class="w-full px-3.5 py-2.5 text-lg font-extrabold bg-white border border-gray-300 rounded-xl">
+                        </div>
+                    </div>
+
+                    <!-- Calculation & Payment Box -->
+                    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-3.5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-bold text-gray-700">Kul Rakam (Total Bill):</span>
+                            <div class="flex items-center">
+                                <span class="text-xl font-extrabold text-gray-900 mr-1">₹</span>
+                                <input type="number" id="total-amount" step="any" min="0" oninput="calculateBalanceFromTotal()"
+                                    class="w-28 text-right text-2xl font-extrabold text-green-800 bg-white border border-gray-300 rounded-xl px-2.5 py-1">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 pt-2 border-t border-gray-200">
+                            <div>
+                                <label class="block text-xs font-bold text-green-800 mb-1">Abhi Jama (Paid ₹)</label>
+                                <input type="number" id="paid-amount" min="0" placeholder="0" oninput="updateDueDisplay()"
+                                    class="w-full px-3 py-2.5 text-base font-extrabold text-green-700 bg-white border border-green-300 rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-red-700 mb-1">Baki Rakam (Due ₹)</label>
+                                <div id="due-amount-display" class="w-full px-3 py-2.5 text-base font-extrabold text-red-600 bg-red-50 border border-red-200 rounded-xl">
+                                    ₹0
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <input type="text" id="entry-note" placeholder="Khet ka naam ya koi note (Optional)..."
+                                class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-gray-300 rounded-xl">
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="w-full tractor-gradient hover:opacity-95 active:scale-[0.99] transition text-white font-extrabold text-base sm:text-lg py-4 rounded-2xl shadow-lg shadow-green-900/20 flex items-center justify-center gap-2">
+                        <i class="ph-bold ph-check-circle text-2xl text-amber-300"></i>
+                        <span>Hisab Save Karein</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 2: KHATA / HISAB (LEDGER) ==================== -->
+        <section id="view-khata" class="hidden space-y-3.5">
+            <!-- Search & Filter Bar -->
+            <div class="bg-white p-3 rounded-2xl shadow-sm border border-gray-200 space-y-2.5">
+                <div class="relative">
+                    <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-3.5 text-gray-400 text-lg"></i>
+                    <input type="text" id="search-khata" oninput="renderKhataList()" placeholder="Kisan ka naam ya gaon khojein..."
+                        class="w-full pl-10 pr-4 py-2.5 text-sm font-medium bg-gray-50 border border-gray-300 rounded-xl">
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex gap-1.5">
+                        <button onclick="setKhataFilter('all')" id="filter-all" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-green-800 text-white">Sabhi Kisan</button>
+                        <button onclick="setKhataFilter('due')" id="filter-due" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-gray-100 text-gray-700">Sirf Baki Wale</button>
+                    </div>
+                    <button onclick="setKhataViewMode()" id="toggle-view-mode" class="text-xs font-bold text-green-800 bg-green-50 px-2.5 py-1.5 rounded-xl border border-green-200 flex items-center gap-1">
+                        <i class="ph-bold ph-list-dashes"></i>
+                        <span id="view-mode-text">Rozana Entry</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Farmer-wise Summary List -->
+            <div id="khata-farmer-list" class="space-y-2.5">
+                <!-- Populated via JS -->
+            </div>
+
+            <!-- Chronological All Entries List (Toggled) -->
+            <div id="khata-entries-list" class="hidden space-y-2.5">
+                <!-- Populated via JS -->
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 3: RATES SETTINGS ==================== -->
+        <section id="view-rates" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-5">
+                <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-gray-100">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-green-900">Machine & Rate Card</h2>
+                        <p class="text-xs text-gray-500">Apne sabhi auzaaron ka rate yahan set karein</p>
+                    </div>
+                    <button onclick="openAddEquipmentModal()" class="bg-amber-500 hover:bg-amber-600 text-green-950 font-extrabold text-xs px-3 py-2 rounded-xl flex items-center gap-1 shadow-sm">
+                        <i class="ph-bold ph-plus"></i>
+                        <span>Naya Auzaar</span>
+                    </button>
+                </div>
+
+                <div id="rates-list" class="space-y-3">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-gray-200 shadow-[0_-4px_15px_rgba(0,0,0,0.06)] z-30">
+        <div class="max-w-3xl mx-auto grid grid-cols-3 gap-1 p-1.5">
+            <button onclick="switchTab('entry')" id="nav-entry" class="tab-active flex flex-col items-center justify-center py-2 rounded-xl transition">
+                <i class="ph-fill ph-plus-circle text-2xl"></i>
+                <span class="text-xs mt-0.5">Naya Kaam</span>
+            </button>
+            <button onclick="switchTab('khata')" id="nav-khata" class="text-gray-500 flex flex-col items-center justify-center py-2 rounded-xl transition">
+                <i class="ph-fill ph-notebook text-2xl"></i>
+                <span class="text-xs mt-0.5 font-semibold">Khata / Baki</span>
+            </button>
+            <button onclick="switchTab('rates')" id="nav-rates" class="text-gray-500 flex flex-col items-center justify-center py-2 rounded-xl transition">
+                <i class="ph-fill ph-gear text-2xl"></i>
+                <span class="text-xs mt-0.5 font-semibold">Rate List</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== MODAL: FARMER DETAIL & PAYMENT ==================== -->
+    <div id="farmer-modal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-xl rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+            <!-- Modal Header -->
+            <div class="tractor-gradient text-white p-4 flex items-center justify-between">
+                <div>
+                    <h3 id="modal-farmer-name" class="text-lg font-extrabold">Farmer Name</h3>
+                    <p id="modal-farmer-sub" class="text-xs text-green-100">Gaon • Phone</p>
+                </div>
+                <button onclick="closeFarmerModal()" class="bg-white/20 p-2 rounded-full hover:bg-white/30">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-4 overflow-y-auto space-y-4 flex-1">
+                <!-- Farmer Balance Summary -->
+                <div class="grid grid-cols-3 gap-2 bg-gray-50 p-3 rounded-2xl border border-gray-200 text-center">
+                    <div>
+                        <span class="text-[11px] text-gray-500 font-semibold block">Kul Bill</span>
+                        <span id="modal-f-total" class="text-sm sm:text-base font-extrabold text-gray-900">₹0</span>
+                    </div>
+                    <div>
+                        <span class="text-[11px] text-green-700 font-semibold block">Kul Jama</span>
+                        <span id="modal-f-paid" class="text-sm sm:text-base font-extrabold text-green-700">₹0</span>
+                    </div>
+                    <div>
+                        <span class="text-[11px] text-red-600 font-semibold block">Baki</span>
+                        <span id="modal-f-due" class="text-sm sm:text-base font-extrabold text-red-600">₹0</span>
+                    </div>
+                </div>
+
+                <!-- Quick Receive Payment (Jama Karein) -->
+                <div id="receive-payment-box" class="bg-green-50 border border-green-200 p-3 rounded-2xl space-y-2">
+                    <label class="block text-xs font-extrabold text-green-900">Paisa Jama Karein (Receive Payment)</label>
+                    <div class="flex gap-2">
+                        <input type="number" id="jama-input" placeholder="Rakam ₹ likhein..." class="flex-1 px-3 py-2 text-base font-extrabold bg-white border border-green-300 rounded-xl">
+                        <button onclick="recordFarmerPayment()" class="bg-green-700 hover:bg-green-800 text-white font-bold px-4 py-2 rounded-xl text-sm shadow-sm">
+                            Jama Karein
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Action Buttons (WhatsApp & New Entry) -->
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="shareFarmerWhatsApp()" class="bg-[#25D366] hover:opacity-95 text-white font-extrabold py-3 px-3 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm">
+                        <i class="ph-fill ph-whatsapp-logo text-xl"></i>
+                        <span>WhatsApp Parchi</span>
+                    </button>
+                    <button onclick="addWorkForCurrentFarmer()" class="bg-amber-400 hover:bg-amber-500 text-green-950 font-extrabold py-3 px-3 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm">
+                        <i class="ph-bold ph-plus-circle text-lg"></i>
+                        <span>Naya Kaam Jodein</span>
+                    </button>
+                </div>
+
+                <!-- Transaction History List -->
+                <div>
+                    <h4 class="text-xs font-extrabold text-gray-500 uppercase tracking-wider mb-2">Kaam aur Jama ka Pura Vivaran</h4>
+                    <div id="modal-farmer-history" class="space-y-2">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ADD NEW EQUIPMENT ==================== -->
+    <div id="add-eq-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b pb-2">
+                <h3 class="text-lg font-extrabold text-green-900">Naya Auzaar Jodein</h3>
+                <button onclick="closeAddEquipmentModal()" class="text-gray-400 hover:text-gray-700"><i class="ph-bold ph-x text-xl"></i></button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Auzaar ka Naam (Jaise: Rotavator, Leveler)</label>
+                    <input type="text" id="new-eq-name" placeholder="Naam likhein..." class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl font-semibold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Hindi Naam (Optional)</label>
+                    <input type="text" id="new-eq-hindi" placeholder="जैसे: रोटावेटर" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Hisab ka Tarika</label>
+                        <select id="new-eq-unit" class="w-full px-3 py-2.5 border border-gray-300 rounded-xl font-semibold bg-white">
+                            <option value="bigha">Bigha / Biswa ke Hisab</option>
+                            <option value="trip">Trip / Chakkar (Per Trip)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Rate (₹)</label>
+                        <input type="number" id="new-eq-rate" placeholder="500" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl font-bold">
+                    </div>
+                </div>
+            </div>
+            <button onclick="saveNewEquipment()" class="w-full tractor-gradient text-white font-extrabold py-3 rounded-xl shadow-md">
+                Auzaar Save Karein
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: BACKUP & RESTORE ==================== -->
+    <div id="backup-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b pb-2">
+                <h3 class="text-lg font-extrabold text-green-900">Data Backup & Suraksha</h3>
+                <button onclick="closeBackupModal()" class="text-gray-400 hover:text-gray-700"><i class="ph-bold ph-x text-xl"></i></button>
+            </div>
+            <p class="text-xs text-gray-600 leading-relaxed">
+                Aapka sara hisab aapke phone mein surakshit hai. Phone badalne ya suraksha ke liye aap backup file download kar sakte hain.
+            </p>
+            <div class="space-y-2.5">
+                <button onclick="exportDataJSON()" class="w-full bg-green-700 text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2">
+                    <i class="ph-bold ph-download-simple text-lg"></i>
+                    <span>Backup File Download Karein (JSON)</span>
+                </button>
+                <button onclick="exportDataCSV()" class="w-full bg-amber-100 text-amber-900 border border-amber-300 font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2">
+                    <i class="ph-bold ph-file-xls text-lg"></i>
+                    <span>Excel / CSV File Download Karein</span>
+                </button>
+                <div class="pt-2 border-t">
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Purana Backup Restore Karein:</label>
+                    <input type="file" id="restore-file" accept=".json" onchange="importDataJSON(event)" class="w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-gray-100 file:text-gray-800 hover:file:bg-gray-200">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    </div> <!-- END #app-shell -->
+
+    <!-- Custom Toast Notification (No alert() used) -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold shadow-xl z-50 hidden items-center gap-2 transition-all">
+        <i class="ph-fill ph-check-circle text-green-400 text-lg"></i>
+        <span id="toast-msg">Saved!</span>
+    </div>
+
+    <script>
+        // ==================== CUSTOM SVG TOOL ILLUSTRATIONS ====================
+        const TOOL_SVGS = {
+            cultivator: `
+                <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="6" y="14" width="52" height="7" rx="2.5" fill="#1B5E20"/>
+                    <path d="M24 14L32 5L40 14" stroke="#1B5E20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="32" cy="6" r="2.5" fill="#F59E0B"/>
+                    <!-- Spring Tines -->
+                    <path d="M13 21C10 28 18 32 14 42L11 49" stroke="#374151" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M25 21C22 28 30 32 26 42L23 49" stroke="#374151" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M39 21C36 28 44 32 40 42L37 49" stroke="#374151" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M51 21C48 28 56 32 52 42L49 49" stroke="#374151" stroke-width="3.5" stroke-linecap="round"/>
+                    <!-- Shovel Tips -->
+                    <path d="M8 50L14 47L15 53Z" fill="#D97706"/>
+                    <path d="M20 50L26 47L27 53Z" fill="#D97706"/>
+                    <path d="M34 50L40 47L41 53Z" fill="#D97706"/>
+                    <path d="M46 50L52 47L53 53Z" fill="#D97706"/>
+                </svg>`,
+            tawi: `
+                <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Main Frame -->
+                    <rect x="8" y="16" width="48" height="6" rx="2" fill="#B91C1C"/>
+                    <path d="M22 16L32 8L42 16" stroke="#B91C1C" stroke-width="3" stroke-linejoin="round"/>
+                    <!-- Axle -->
+                    <rect x="6" y="34" width="52" height="4" rx="2" fill="#374151"/>
+                    <!-- Disc Blades -->
+                    <ellipse cx="14" cy="36" rx="5" ry="15" fill="#9CA3AF" stroke="#1F2937" stroke-width="2.5"/>
+                    <ellipse cx="26" cy="36" rx="5" ry="15" fill="#9CA3AF" stroke="#1F2937" stroke-width="2.5"/>
+                    <ellipse cx="38" cy="36" rx="5" ry="15" fill="#9CA3AF" stroke="#1F2937" stroke-width="2.5"/>
+                    <ellipse cx="50" cy="36" rx="5" ry="15" fill="#9CA3AF" stroke="#1F2937" stroke-width="2.5"/>
+                    <!-- Struts -->
+                    <line x1="18" y1="22" x2="18" y2="34" stroke="#B91C1C" stroke-width="3"/>
+                    <line x1="46" y1="22" x2="46" y2="34" stroke="#B91C1C" stroke-width="3"/>
+                </svg>`,
+            trolley: `
+                <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Tow Bar -->
+                    <path d="M4 42H16" stroke="#374151" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="4" cy="42" r="2.5" fill="#F59E0B"/>
+                    <!-- Trailer Box -->
+                    <rect x="15" y="18" width="43" height="20" rx="2.5" fill="#D97706" stroke="#92400E" stroke-width="2"/>
+                    <line x1="29" y1="18" x2="29" y2="38" stroke="#92400E" stroke-width="2"/>
+                    <line x1="44" y1="18" x2="44" y2="38" stroke="#92400E" stroke-width="2"/>
+                    <!-- Chassis -->
+                    <rect x="14" y="38" width="44" height="4" rx="1.5" fill="#1F2937"/>
+                    <!-- Wheels -->
+                    <circle cx="30" cy="47" r="8" fill="#1F2937"/>
+                    <circle cx="30" cy="47" r="3.5" fill="#F59E0B"/>
+                    <circle cx="48" cy="47" r="8" fill="#1F2937"/>
+                    <circle cx="48" cy="47" r="3.5" fill="#F59E0B"/>
+                </svg>`,
+            plough: `
+                <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Angled Heavy Beam -->
+                    <path d="M10 14L54 26" stroke="#1B5E20" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M16 15L22 7L30 19" stroke="#1B5E20" stroke-width="3" stroke-linejoin="round"/>
+                    <!-- Mouldboard Shares -->
+                    <path d="M22 18V34C22 40 16 45 11 47L23 51C28 47 30 41 30 34V20" fill="#F59E0B" stroke="#92400E" stroke-width="2"/>
+                    <path d="M44 24V40C44 46 38 51 33 53L45 57C50 53 52 47 52 40V26" fill="#F59E0B" stroke="#92400E" stroke-width="2"/>
+                </svg>`,
+            '9hrs': `
+                <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Heavy Double Frame -->
+                    <rect x="5" y="13" width="54" height="5" rx="2" fill="#15803D"/>
+                    <rect x="8" y="21" width="48" height="4" rx="1.5" fill="#166534"/>
+                    <!-- 9 Tines Representation -->
+                    <path d="M10 25L8 48M16 25L15 46M22 25L21 48M28 25L27 46M34 25L33 48M40 25L39 46M46 25L45 48M52 25L51 46M56 25L55 48" stroke="#374151" stroke-width="2.5" stroke-linecap="round"/>
+                    <!-- Badge 9 -->
+                    <rect x="23" y="4" width="18" height="13" rx="4" fill="#F59E0B"/>
+                    <text x="32" y="13.5" text-anchor="middle" fill="#14532D" font-size="10" font-weight="900" font-family="sans-serif">9</text>
+                </svg>`,
+            custom: `
+                <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Tractor Silhouette Icon -->
+                    <rect x="28" y="14" width="16" height="16" rx="2" fill="#1B5E20"/>
+                    <rect x="31" y="17" width="10" height="8" rx="1" fill="#DCFCE7"/>
+                    <path d="M12 30H46V42H12V30Z" fill="#2E7D32"/>
+                    <rect x="16" y="20" width="4" height="10" rx="1.5" fill="#374151"/>
+                    <circle cx="44" cy="44" r="11" fill="#1F2937"/>
+                    <circle cx="44" cy="44" r="5" fill="#F59E0B"/>
+                    <circle cx="17" cy="47" r="7" fill="#1F2937"/>
+                    <circle cx="17" cy="47" r="3" fill="#F59E0B"/>
+                </svg>`
+        };
+
+        function getToolSVG(eqId) {
+            return TOOL_SVGS[eqId] || TOOL_SVGS.custom;
+        }
+
+        // ==================== STATE & DEFAULT DATA ====================
+        const DEFAULT_EQUIPMENTS = [
+            { id: 'cultivator', name: 'Cultivator', hindi: 'कल्टीवेटर', rate: 400, unit: 'bigha' },
+            { id: 'tawi', name: 'Tawi (Harrow)', hindi: 'तवी / हैरो', rate: 500, unit: 'bigha' },
+            { id: 'trolley', name: 'Trolley', hindi: 'ट्रॉली', rate: 350, unit: 'trip' },
+            { id: 'plough', name: 'Plough (MB)', hindi: 'प्लाऊ', rate: 600, unit: 'bigha' },
+            { id: '9hrs', name: '9 Hrs (9-Tine)', hindi: '9 हरस', rate: 450, unit: 'bigha' }
+        ];
+
+        let state = {
+            currentUser: null, // { name, phone }
+            equipments: [],
+            entries: [], // { id, type: 'work'|'payment', date, farmerName, village, phone, eqId, eqName, unit, rate, bigha, biswa, qty, total, paid, note }
+            selectedEqId: 'cultivator',
+            khataFilter: 'all', // 'all' | 'due'
+            khataViewMode: 'farmers', // 'farmers' | 'entries'
+            activeFarmerModal: null
+        };
+
+        // ==================== AUTHENTICATION & SESSION MANAGEMENT ====================
+        const USERS_STORAGE_KEY = 'tractor_hisab_users_v1';
+        const SESSION_STORAGE_KEY = 'tractor_hisab_session_v1';
+
+        function getRegisteredUsers() {
+            try {
+                const raw = localStorage.getItem(USERS_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveRegisteredUsers(users) {
+            localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+        }
+
+        function showAuthAlert(message, isSuccess = false) {
+            const alertBox = document.getElementById('auth-alert');
+            alertBox.textContent = message;
+            alertBox.className = isSuccess
+                ? 'p-3 rounded-xl text-xs font-bold border bg-green-50 text-green-800 border-green-300'
+                : 'p-3 rounded-xl text-xs font-bold border bg-red-50 text-red-700 border-red-200';
+            alertBox.classList.remove('hidden');
+        }
+
+        function hideAuthAlert() {
+            document.getElementById('auth-alert').classList.add('hidden');
+        }
+
+        function togglePasswordVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('ph-eye', 'ph-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('ph-eye-slash', 'ph-eye');
+            }
+        }
+
+        function switchAuthMode(mode) {
+            hideAuthAlert();
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            const resetForm = document.getElementById('reset-form');
+            const authTabs = document.getElementById('auth-tabs');
+            const tabLogin = document.getElementById('auth-tab-login');
+            const tabReg = document.getElementById('auth-tab-register');
+
+            loginForm.classList.add('hidden');
+            regForm.classList.add('hidden');
+            resetForm.classList.add('hidden');
+
+            if (mode === 'login') {
+                authTabs.classList.remove('hidden');
+                loginForm.classList.remove('hidden');
+                tabLogin.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-green-800 text-white shadow-xs transition';
+                tabReg.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-gray-600 hover:text-gray-900 transition';
+            } else if (mode === 'register') {
+                authTabs.classList.remove('hidden');
+                regForm.classList.remove('hidden');
+                tabReg.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-green-800 text-white shadow-xs transition';
+                tabLogin.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-gray-600 hover:text-gray-900 transition';
+            } else if (mode === 'reset') {
+                authTabs.classList.add('hidden');
+                resetForm.classList.remove('hidden');
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            hideAuthAlert();
+            const name = document.getElementById('reg-name').value.trim();
+            const phone = document.getElementById('reg-phone').value.trim();
+            const password = document.getElementById('reg-password').value;
+
+            if (!/^[0-9]{10}$/.test(phone)) {
+                showAuthAlert("Kripya 10 ank ka sahi mobile number dalein.");
+                return;
+            }
+            if (password.length < 4) {
+                showAuthAlert("Password kam se kam 4 ank ya akshar ka hona chahiye.");
+                return;
+            }
+
+            const users = getRegisteredUsers();
+            if (users.some(u => u.phone === phone)) {
+                showAuthAlert("Yeh mobile number pehle se registered hai. Kripya Login karein.");
+                return;
+            }
+
+            const newUser = { name, phone, password };
+            users.push(newUser);
+            saveRegisteredUsers(users);
+
+            // Migrate any pre-existing unsaved/guest v2 data into this newly created account
+            migrateLegacyDataIfNeeded(phone);
+
+            completeLogin(newUser);
+            showToast(`Swagat hai, ${name}! Account ban gaya.`);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            hideAuthAlert();
+            const phone = document.getElementById('login-phone').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            const users = getRegisteredUsers();
+            const matchedUser = users.find(u => u.phone === phone && u.password === password);
+
+            if (!matchedUser) {
+                const phoneExists = users.some(u => u.phone === phone);
+                if (!phoneExists) {
+                    showAuthAlert("Yeh mobile number registered nahi hai. Pehle 'Naya Account' banayein.");
+                } else {
+                    showAuthAlert("Galat password! Dobara koshish karein ya 'Password Bhool Gaye?' par click karein.");
+                }
+                return;
+            }
+
+            completeLogin(matchedUser);
+            showToast(`Swagat hai, ${matchedUser.name}!`);
+        }
+
+        function handlePasswordReset(e) {
+            e.preventDefault();
+            hideAuthAlert();
+            const phone = document.getElementById('reset-phone').value.trim();
+            const newPass = document.getElementById('reset-password').value;
+
+            const users = getRegisteredUsers();
+            const userIdx = users.findIndex(u => u.phone === phone);
+
+            if (userIdx === -1) {
+                showAuthAlert("Is mobile number se koi account nahi mila.");
+                return;
+            }
+
+            users[userIdx].password = newPass;
+            saveRegisteredUsers(users);
+            switchAuthMode('login');
+            document.getElementById('login-phone').value = phone;
+            document.getElementById('login-password').value = '';
+            showAuthAlert("Password safaltapoorvak badal gaya! Ab login karein.", true);
+        }
+
+        function loginWithDemoAccount() {
+            const demoPhone = '9876543210';
+            const users = getRegisteredUsers();
+            let demoUser = users.find(u => u.phone === demoPhone);
+            if (!demoUser) {
+                demoUser = { name: 'Kisan Tractor Service (Demo)', phone: demoPhone, password: '1234' };
+                users.push(demoUser);
+                saveRegisteredUsers(users);
+                migrateLegacyDataIfNeeded(demoPhone);
+            }
+            completeLogin(demoUser);
+            showToast("Demo Account mein login ho gaya!");
+        }
+
+        function migrateLegacyDataIfNeeded(phone) {
+            const legacyEq = localStorage.getItem('tractor_hisab_equipments_v2');
+            const legacyEntries = localStorage.getItem('tractor_hisab_entries_v2');
+            const userEqKey = `tractor_hisab_eq_${phone}`;
+            const userEntriesKey = `tractor_hisab_entries_${phone}`;
+
+            if (legacyEq && !localStorage.getItem(userEqKey)) {
+                localStorage.setItem(userEqKey, legacyEq);
+            }
+            if (legacyEntries && !localStorage.getItem(userEntriesKey)) {
+                localStorage.setItem(userEntriesKey, legacyEntries);
+            }
+        }
+
+        function completeLogin(user) {
+            state.currentUser = { name: user.name, phone: user.phone };
+            localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.currentUser));
+
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+
+            document.getElementById('header-owner-name').textContent = user.name;
+            document.getElementById('header-owner-phone').textContent = `+91 ${user.phone}`;
+
+            initializeDashboardData();
+        }
+
+        function handleLogout() {
+            localStorage.removeItem(SESSION_STORAGE_KEY);
+            state.currentUser = null;
+            state.entries = [];
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('login-password').value = '';
+            switchAuthMode('login');
+            showToast("Aap logout ho gaye hain.");
+        }
+
+        // ==================== INITIALIZATION ====================
+        window.onload = function () {
+            document.getElementById('entry-date').valueAsDate = new Date();
+            try {
+                const savedSession = localStorage.getItem(SESSION_STORAGE_KEY);
+                if (savedSession) {
+                    const user = JSON.parse(savedSession);
+                    if (user && user.phone) {
+                        completeLogin(user);
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.error("Session restore error:", e);
+            }
+            // Show login screen if no active session
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('app-shell').classList.add('hidden');
+        };
+
+        function initializeDashboardData() {
+            loadState();
+            state.selectedEqId = state.equipments[0]?.id || 'cultivator';
+            renderEquipmentSelector();
+            selectEquipment(state.selectedEqId);
+            updateDashboard();
+            updateFarmerSuggestions();
+            renderRatesList();
+            switchTab('entry');
+        }
+
+        function loadState() {
+            if (!state.currentUser) return;
+            const phone = state.currentUser.phone;
+            try {
+                const savedEq = localStorage.getItem(`tractor_hisab_eq_${phone}`);
+                const savedEntries = localStorage.getItem(`tractor_hisab_entries_${phone}`);
+                state.equipments = savedEq ? JSON.parse(savedEq) : [...DEFAULT_EQUIPMENTS];
+                state.entries = savedEntries ? JSON.parse(savedEntries) : [];
+            } catch (e) {
+                console.error("Storage load error:", e);
+                state.equipments = [...DEFAULT_EQUIPMENTS];
+                state.entries = [];
+            }
+        }
+
+        function saveState() {
+            if (!state.currentUser) return;
+            const phone = state.currentUser.phone;
+            try {
+                localStorage.setItem(`tractor_hisab_eq_${phone}`, JSON.stringify(state.equipments));
+                localStorage.setItem(`tractor_hisab_entries_${phone}`, JSON.stringify(state.entries));
+            } catch (e) {
+                showToast("Storage full! Kripya backup lein.");
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2600);
+        }
+
+        function formatRupee(num) {
+            return '₹' + Math.round(num).toLocaleString('en-IN');
+        }
+
+        // ==================== NAVIGATION TABS ====================
+        function switchTab(tabName) {
+            ['entry', 'khata', 'rates'].forEach(t => {
+                document.getElementById('view-' + t).classList.add('hidden');
+                const navBtn = document.getElementById('nav-' + t);
+                navBtn.classList.remove('tab-active');
+                navBtn.classList.add('text-gray-500');
+            });
+
+            document.getElementById('view-' + tabName).classList.remove('hidden');
+            const activeNav = document.getElementById('nav-' + tabName);
+            activeNav.classList.add('tab-active');
+            activeNav.classList.remove('text-gray-500');
+
+            if (tabName === 'khata') renderKhataList();
+            if (tabName === 'rates') renderRatesList();
+            if (tabName === 'entry') renderEquipmentSelector();
+        }
+
+        // ==================== EQUIPMENT SELECTION & CALCULATION ====================
+        function renderEquipmentSelector() {
+            const container = document.getElementById('equipment-selector');
+            container.innerHTML = state.equipments.map(eq => {
+                const isSelected = eq.id === state.selectedEqId;
+                const unitLabel = eq.unit === 'bigha' ? '/bigha' : '/trip';
+                return `
+                    <button type="button" onclick="selectEquipment('${eq.id}')"
+                        class="p-2.5 rounded-2xl border-2 text-left transition flex flex-col justify-between ${
+                            isSelected
+                            ? 'border-green-700 bg-green-50 shadow-xs'
+                            : 'border-gray-200 bg-white hover:border-green-300'
+                        }">
+                        <div class="flex items-center justify-between w-full gap-1.5">
+                            <div class="w-10 h-10 rounded-xl bg-gray-50 border border-gray-200 p-1 shrink-0 flex items-center justify-center">
+                                ${getToolSVG(eq.id)}
+                            </div>
+                            ${isSelected ? '<i class="ph-fill ph-check-circle text-green-700 text-lg"></i>' : ''}
+                        </div>
+                        <div class="mt-2">
+                            <span class="font-extrabold text-sm block leading-tight ${isSelected ? 'text-green-900' : 'text-gray-800'}">${eq.name}</span>
+                            <div class="flex items-center justify-between w-full mt-1">
+                                <span class="text-[11px] text-gray-500">${eq.hindi || ''}</span>
+                                <span class="text-xs font-extrabold ${isSelected ? 'text-green-800' : 'text-gray-600'}">₹${eq.rate}${unitLabel}</span>
+                            </div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectEquipment(eqId) {
+            state.selectedEqId = eqId;
+            const eq = state.equipments.find(e => e.id === eqId) || state.equipments[0];
+            if (!eq) return;
+
+            renderEquipmentSelector();
+            document.getElementById('selected-eq-icon').innerHTML = getToolSVG(eq.id);
+            document.getElementById('selected-eq-label').textContent = `${eq.name} ${eq.hindi ? '(' + eq.hindi + ')' : ''}`;
+            document.getElementById('entry-rate').value = eq.rate;
+
+            const bighaBox = document.getElementById('bigha-input-box');
+            const qtyBox = document.getElementById('qty-input-box');
+            const unitText = document.getElementById('entry-unit-text');
+            const qtyLabel = document.getElementById('qty-label');
+
+            if (eq.unit === 'bigha') {
+                unitText.textContent = '/bigha';
+                bighaBox.classList.remove('hidden');
+                qtyBox.classList.add('hidden');
+            } else {
+                unitText.textContent = '/trip';
+                qtyLabel.textContent = 'Kitne Trip / Chakkar?';
+                bighaBox.classList.add('hidden');
+                qtyBox.classList.remove('hidden');
+            }
+
+            calculateTotal();
+        }
+
+        function calculateTotal() {
+            const eq = state.equipments.find(e => e.id === state.selectedEqId);
+            if (!eq) return;
+
+            const rate = parseFloat(document.getElementById('entry-rate').value) || 0;
+            let total = 0;
+
+            if (eq.unit === 'bigha') {
+                const bigha = parseFloat(document.getElementById('input-bigha').value) || 0;
+                let biswa = parseFloat(document.getElementById('input-biswa').value) || 0;
+                if (biswa > 19) {
+                    biswa = 19;
+                    document.getElementById('input-biswa').value = 19;
+                }
+                // 20 Biswa = 1 Bigha
+                const totalBigha = bigha + (biswa / 20);
+                total = totalBigha * rate;
+
+                const breakdownEl = document.getElementById('calc-breakdown');
+                if (breakdownEl) {
+                    breakdownEl.innerHTML = `
+                        <span>${bigha} Bigha ${biswa} Biswa = <strong>${totalBigha.toFixed(2)} Bigha</strong></span>
+                        <span class="text-[11px] text-gray-500">(20 Biswa = 1 Bigha)</span>
+                    `;
+                }
+            } else {
+                const qty = parseFloat(document.getElementById('input-qty').value) || 0;
+                total = qty * rate;
+            }
+
+            document.getElementById('total-amount').value = Math.round(total);
+            updateDueDisplay();
+        }
+
+        function calculateBalanceFromTotal() {
+            updateDueDisplay();
+        }
+
+        function updateDueDisplay() {
+            const total = parseFloat(document.getElementById('total-amount').value) || 0;
+            const paid = parseFloat(document.getElementById('paid-amount').value) || 0;
+            const due = Math.max(0, total - paid);
+            document.getElementById('due-amount-display').textContent = formatRupee(due);
+        }
+
+        // ==================== SAVE WORK ENTRY ====================
+        function updateFarmerSuggestions() {
+            const datalist = document.getElementById('farmer-suggestions');
+            const uniqueNames = [...new Set(state.entries.map(e => e.farmerName))];
+            datalist.innerHTML = uniqueNames.map(name => `<option value="${name}">`).join('');
+        }
+
+        function autoFillFarmerDetails() {
+            const nameInput = document.getElementById('farmer-name').value.trim().toLowerCase();
+            if (!nameInput) return;
+            const match = state.entries.find(e => e.farmerName.toLowerCase() === nameInput);
+            if (match) {
+                if (match.village && !document.getElementById('farmer-village').value) {
+                    document.getElementById('farmer-village').value = match.village;
+                }
+                if (match.phone && !document.getElementById('farmer-phone').value) {
+                    document.getElementById('farmer-phone').value = match.phone;
+                }
+            }
+        }
+
+        function handleSaveWork(e) {
+            e.preventDefault();
+            const farmerName = document.getElementById('farmer-name').value.trim();
+            if (!farmerName) return;
+
+            const eq = state.equipments.find(item => item.id === state.selectedEqId);
+            const rate = parseFloat(document.getElementById('entry-rate').value) || 0;
+            const total = parseFloat(document.getElementById('total-amount').value) || 0;
+            const paid = parseFloat(document.getElementById('paid-amount').value) || 0;
+
+            const newEntry = {
+                id: 'work_' + Date.now(),
+                type: 'work',
+                date: document.getElementById('entry-date').value,
+                farmerName: farmerName,
+                village: document.getElementById('farmer-village').value.trim(),
+                phone: document.getElementById('farmer-phone').value.trim(),
+                eqId: eq.id,
+                eqName: eq.name,
+                unit: eq.unit,
+                rate: rate,
+                bigha: eq.unit === 'bigha' ? (parseFloat(document.getElementById('input-bigha').value) || 0) : 0,
+                biswa: eq.unit === 'bigha' ? (parseFloat(document.getElementById('input-biswa').value) || 0) : 0,
+                qty: eq.unit !== 'bigha' ? (parseFloat(document.getElementById('input-qty').value) || 0) : 0,
+                total: total,
+                paid: paid,
+                note: document.getElementById('entry-note').value.trim()
+            };
+
+            state.entries.unshift(newEntry);
+            saveState();
+            updateDashboard();
+            updateFarmerSuggestions();
+
+            // Reset form fields except date
+            document.getElementById('farmer-name').value = '';
+            document.getElementById('farmer-village').value = '';
+            document.getElementById('farmer-phone').value = '';
+            document.getElementById('paid-amount').value = '';
+            document.getElementById('entry-note').value = '';
+            document.getElementById('input-bigha').value = '1';
+            document.getElementById('input-biswa').value = '0';
+            document.getElementById('input-qty').value = '1';
+            calculateTotal();
+
+            showToast(`${farmerName} ka hisab save ho gaya!`);
+        }
+
+        // ==================== DASHBOARD & KHATA LEDGER ====================
+        function formatWorkMeasurement(e) {
+            if (e.unit === 'bigha') {
+                const b = e.bigha || 0;
+                const bs = e.biswa || 0;
+                return `${b} Bigha ${bs} Biswa`;
+            }
+            return `${e.qty} Trip`;
+        }
+
+        function updateDashboard() {
+            let totalBilled = 0;
+            let totalPaid = 0;
+
+            state.entries.forEach(entry => {
+                if (entry.type === 'work') {
+                    totalBilled += (entry.total || 0);
+                    totalPaid += (entry.paid || 0);
+                } else if (entry.type === 'payment') {
+                    totalPaid += (entry.paid || 0);
+                }
+            });
+
+            const totalDue = Math.max(0, totalBilled - totalPaid);
+            document.getElementById('dash-total').textContent = formatRupee(totalBilled);
+            document.getElementById('dash-paid').textContent = formatRupee(totalPaid);
+            document.getElementById('dash-due').textContent = formatRupee(totalDue);
+        }
+
+        function setKhataFilter(filter) {
+            state.khataFilter = filter;
+            document.getElementById('filter-all').className = filter === 'all'
+                ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-green-800 text-white'
+                : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-gray-100 text-gray-700';
+            document.getElementById('filter-due').className = filter === 'due'
+                ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-red-600 text-white'
+                : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-gray-100 text-gray-700';
+            renderKhataList();
+        }
+
+        function setKhataViewMode() {
+            state.khataViewMode = state.khataViewMode === 'farmers' ? 'entries' : 'farmers';
+            document.getElementById('view-mode-text').textContent = state.khataViewMode === 'farmers' ? 'Rozana Entry' : 'Kisan Wise';
+            renderKhataList();
+        }
+
+        function getGroupedFarmers() {
+            const map = {};
+            state.entries.forEach(entry => {
+                const key = entry.farmerName.trim().toLowerCase();
+                if (!map[key]) {
+                    map[key] = {
+                        name: entry.farmerName.trim(),
+                        village: entry.village || '',
+                        phone: entry.phone || '',
+                        total: 0,
+                        paid: 0,
+                        due: 0,
+                        lastDate: entry.date,
+                        entries: []
+                    };
+                }
+                if (entry.village && !map[key].village) map[key].village = entry.village;
+                if (entry.phone && !map[key].phone) map[key].phone = entry.phone;
+
+                if (entry.type === 'work') {
+                    map[key].total += (entry.total || 0);
+                    map[key].paid += (entry.paid || 0);
+                } else if (entry.type === 'payment') {
+                    map[key].paid += (entry.paid || 0);
+                }
+                map[key].due = Math.max(0, map[key].total - map[key].paid);
+                map[key].entries.push(entry);
+            });
+            return Object.values(map);
+        }
+
+        function renderKhataList() {
+            const query = document.getElementById('search-khata').value.trim().toLowerCase();
+            const farmerListEl = document.getElementById('khata-farmer-list');
+            const entriesListEl = document.getElementById('khata-entries-list');
+
+            if (state.khataViewMode === 'farmers') {
+                farmerListEl.classList.remove('hidden');
+                entriesListEl.classList.add('hidden');
+
+                let farmers = getGroupedFarmers();
+                if (query) {
+                    farmers = farmers.filter(f => f.name.toLowerCase().includes(query) || f.village.toLowerCase().includes(query));
+                }
+                if (state.khataFilter === 'due') {
+                    farmers = farmers.filter(f => f.due > 0);
+                }
+
+                if (farmers.length === 0) {
+                    farmerListEl.innerHTML = `
+                        <div class="bg-white rounded-2xl p-8 text-center border border-gray-200">
+                            <i class="ph-duotone ph-notebook text-4xl text-gray-300 mb-2"></i>
+                            <p class="text-sm font-bold text-gray-500">Koi hisab nahi mila</p>
+                            <p class="text-xs text-gray-400 mt-1">"Naya Kaam" par jakar entry jodein</p>
+                        </div>`;
+                    return;
+                }
+
+                farmerListEl.innerHTML = farmers.map(f => `
+                    <div onclick="openFarmerModal('${f.name.replace(/'/g, "\\'")}')"
+                        class="bg-white p-3.5 rounded-2xl shadow-sm border border-gray-200 hover:border-green-400 active:scale-[0.99] transition cursor-pointer flex items-center justify-between">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-extrabold text-base text-gray-900">${f.name}</h3>
+                                ${f.village ? `<span class="text-[11px] bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full font-semibold">${f.village}</span>` : ''}
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">
+                                Kul Kaam: <strong class="text-gray-800">${formatRupee(f.total)}</strong> • Jama: <strong class="text-green-700">${formatRupee(f.paid)}</strong>
+                            </p>
+                        </div>
+                        <div class="text-right">
+                            ${f.due > 0
+                                ? `<span class="text-[10px] font-bold text-red-600 uppercase block">Baki</span>
+                                   <span class="text-base font-extrabold text-red-600">${formatRupee(f.due)}</span>`
+                                : `<span class="text-xs font-extrabold text-green-700 bg-green-50 px-2.5 py-1 rounded-xl border border-green-200">Hisab Clear</span>`
+                            }
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                // Chronological All Entries View
+                farmerListEl.classList.add('hidden');
+                entriesListEl.classList.remove('hidden');
+
+                let filtered = state.entries.filter(e =>
+                    e.farmerName.toLowerCase().includes(query) ||
+                    (e.village && e.village.toLowerCase().includes(query)) ||
+                    (e.eqName && e.eqName.toLowerCase().includes(query))
+                );
+
+                if (filtered.length === 0) {
+                    entriesListEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-sm text-gray-500">Koi entry nahi mili</div>`;
+                    return;
+                }
+
+                entriesListEl.innerHTML = filtered.map(e => {
+                    if (e.type === 'payment') {
+                        return `
+                            <div class="bg-green-50/70 p-3.5 rounded-2xl border border-green-200 flex items-center justify-between">
+                                <div>
+                                    <span class="text-[10px] font-bold bg-green-700 text-white px-2 py-0.5 rounded-md">JAMA / PAYMENT</span>
+                                    <h4 class="font-extrabold text-sm text-gray-900 mt-1">${e.farmerName}</h4>
+                                    <span class="text-xs text-gray-500">${e.date}</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-base font-extrabold text-green-700">+ ${formatRupee(e.paid)}</span>
+                                    <button onclick="deleteEntry('${e.id}')" class="block ml-auto text-xs text-red-500 mt-1">Delete</button>
+                                </div>
+                            </div>`;
+                    }
+                    const measurementText = formatWorkMeasurement(e);
+                    return `
+                        <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-gray-200 flex items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-10 h-10 rounded-xl bg-gray-50 border border-gray-200 p-1 shrink-0 flex items-center justify-center">
+                                    ${getToolSVG(e.eqId)}
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <h4 class="font-extrabold text-sm text-gray-900">${e.farmerName}</h4>
+                                        <span class="text-[11px] font-bold text-green-800 bg-green-50 px-2 py-0.5 rounded-md">${e.eqName}</span>
+                                    </div>
+                                    <p class="text-xs text-gray-600 mt-0.5">${measurementText} @ ₹${e.rate} • <span class="text-gray-400">${e.date}</span></p>
+                                    ${e.note ? `<p class="text-[11px] text-amber-700 mt-0.5">Note: ${e.note}</p>` : ''}
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span class="text-base font-extrabold text-gray-900 block">${formatRupee(e.total)}</span>
+                                <span class="text-[11px] text-green-700 font-semibold">Jama: ${formatRupee(e.paid)}</span>
+                            </div>
+                        </div>`;
+                }).join('');
+            }
+        }
+
+        // ==================== FARMER MODAL & WHATSAPP RECEIPT ====================
+        function openFarmerModal(farmerName) {
+            state.activeFarmerModal = farmerName;
+            const farmer = getGroupedFarmers().find(f => f.name.toLowerCase() === farmerName.toLowerCase());
+            if (!farmer) return;
+
+            document.getElementById('modal-farmer-name').textContent = farmer.name;
+            document.getElementById('modal-farmer-sub').textContent = `${farmer.village || 'Gaon nahi likha'} ${farmer.phone ? '• ' + farmer.phone : ''}`;
+            document.getElementById('modal-f-total').textContent = formatRupee(farmer.total);
+            document.getElementById('modal-f-paid').textContent = formatRupee(farmer.paid);
+            document.getElementById('modal-f-due').textContent = formatRupee(farmer.due);
+            document.getElementById('jama-input').value = '';
+
+            const historyEl = document.getElementById('modal-farmer-history');
+            historyEl.innerHTML = farmer.entries.map(e => {
+                if (e.type === 'payment') {
+                    return `
+                        <div class="bg-green-50 border border-green-200 p-2.5 rounded-xl flex items-center justify-between text-xs">
+                            <div>
+                                <span class="font-extrabold text-green-800">Nakad Jama (Payment Received)</span>
+                                <span class="text-gray-500 block">${e.date}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-extrabold text-green-700 text-sm">+${formatRupee(e.paid)}</span>
+                                <button onclick="deleteEntry('${e.id}', true)" class="text-red-500 p-1"><i class="ph-bold ph-trash"></i></button>
+                            </div>
+                        </div>`;
+                }
+                const dur = formatWorkMeasurement(e);
+                return `
+                    <div class="bg-gray-50 border border-gray-200 p-2.5 rounded-xl flex items-center justify-between text-xs gap-2">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-lg bg-white border border-gray-200 p-1 shrink-0 flex items-center justify-center">
+                                ${getToolSVG(e.eqId)}
+                            </div>
+                            <div>
+                                <span class="font-extrabold text-gray-900">${e.eqName}</span> <span class="text-gray-600">(${dur} × ₹${e.rate})</span>
+                                <span class="text-gray-400 block">${e.date} ${e.note ? '• ' + e.note : ''}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <div class="text-right">
+                                <span class="font-extrabold text-gray-900 text-sm block">${formatRupee(e.total)}</span>
+                                ${e.paid > 0 ? `<span class="text-[10px] text-green-700">Jama: ₹${e.paid}</span>` : ''}
+                            </div>
+                            <button onclick="deleteEntry('${e.id}', true)" class="text-red-500 p-1"><i class="ph-bold ph-trash"></i></button>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            document.getElementById('farmer-modal').classList.remove('hidden');
+        }
+
+        function closeFarmerModal() {
+            document.getElementById('farmer-modal').classList.add('hidden');
+            state.activeFarmerModal = null;
+        }
+
+        function recordFarmerPayment() {
+            const amount = parseFloat(document.getElementById('jama-input').value);
+            if (!amount || amount <= 0 || !state.activeFarmerModal) return;
+
+            const farmer = getGroupedFarmers().find(f => f.name.toLowerCase() === state.activeFarmerModal.toLowerCase());
+            const paymentEntry = {
+                id: 'pay_' + Date.now(),
+                type: 'payment',
+                date: new Date().toISOString().split('T')[0],
+                farmerName: farmer.name,
+                village: farmer.village,
+                phone: farmer.phone,
+                paid: amount
+            };
+
+            state.entries.unshift(paymentEntry);
+            saveState();
+            updateDashboard();
+            renderKhataList();
+            openFarmerModal(farmer.name);
+            showToast(`₹${amount} jama ho gaye!`);
+        }
+
+        function deleteEntry(entryId, refreshModal = false) {
+            state.entries = state.entries.filter(e => e.id !== entryId);
+            saveState();
+            updateDashboard();
+            renderKhataList();
+            if (refreshModal && state.activeFarmerModal) {
+                const stillExists = getGroupedFarmers().find(f => f.name.toLowerCase() === state.activeFarmerModal.toLowerCase());
+                if (stillExists) openFarmerModal(state.activeFarmerModal);
+                else closeFarmerModal();
+            }
+            showToast("Entry delete kar di gayi");
+        }
+
+        function addWorkForCurrentFarmer() {
+            const farmer = getGroupedFarmers().find(f => f.name.toLowerCase() === state.activeFarmerModal.toLowerCase());
+            closeFarmerModal();
+            switchTab('entry');
+            if (farmer) {
+                document.getElementById('farmer-name').value = farmer.name;
+                document.getElementById('farmer-village').value = farmer.village;
+                document.getElementById('farmer-phone').value = farmer.phone;
+            }
+        }
+
+        function shareFarmerWhatsApp() {
+            const farmer = getGroupedFarmers().find(f => f.name.toLowerCase() === state.activeFarmerModal.toLowerCase());
+            if (!farmer) return;
+
+            let msg = `🚜 *TRACTOR JUTAI HISAB PARCHI* 🚜\n`;
+            msg += `--------------------------------\n`;
+            msg += `👤 *Kisan:* ${farmer.name}\n`;
+            if (farmer.village) msg += `📍 *Gaon:* ${farmer.village}\n`;
+            msg += `--------------------------------\n`;
+
+            farmer.entries.slice().reverse().forEach(e => {
+                if (e.type === 'work') {
+                    const dur = formatWorkMeasurement(e);
+                    msg += `• ${e.date}: *${e.eqName}* (${dur} @ ₹${e.rate}) = ₹${e.total}\n`;
+                } else {
+                    msg += `• ${e.date}: _Jama (Paid)_ = -₹${e.paid}\n`;
+                }
+            });
+
+            msg += `--------------------------------\n`;
+            msg += `💰 *Kul Bill:* ₹${farmer.total}\n`;
+            msg += `✅ *Kul Jama:* ₹${farmer.paid}\n`;
+            msg += `❗ *Baki Rakam:* *₹${farmer.due}*\n`;
+            msg += `--------------------------------\n`;
+            msg += `Dhanyawad! 🙏`;
+
+            const encodedMsg = encodeURIComponent(msg);
+            const phone = farmer.phone && farmer.phone.length === 10 ? `91${farmer.phone}` : '';
+            const waUrl = phone ? `https://wa.me/${phone}?text=${encodedMsg}` : `https://wa.me/?text=${encodedMsg}`;
+            window.open(waUrl, '_blank');
+        }
+
+        // ==================== RATES MANAGEMENT ====================
+        function renderRatesList() {
+            const container = document.getElementById('rates-list');
+            container.innerHTML = state.equipments.map((eq, idx) => {
+                const unitLabel = eq.unit === 'bigha' ? 'Prati Bigha (20 Biswa = 1 Bigha)' : 'Prati Trip (Per Trip)';
+                return `
+                    <div class="bg-gray-50 border border-gray-200 p-3.5 rounded-2xl flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-white border border-gray-200 p-1.5 shrink-0 flex items-center justify-center shadow-2xs">
+                                ${getToolSVG(eq.id)}
+                            </div>
+                            <div>
+                                <h3 class="font-extrabold text-base text-gray-900">${eq.name} <span class="text-xs font-normal text-gray-500">(${eq.hindi || ''})</span></h3>
+                                <span class="text-xs font-semibold text-green-700">${unitLabel}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <div class="flex items-center bg-white border border-gray-300 rounded-xl px-2.5 py-1.5">
+                                <span class="text-sm font-bold text-gray-500 mr-1">₹</span>
+                                <input type="number" value="${eq.rate}" onchange="updateEquipmentRate('${eq.id}', this.value)"
+                                    class="w-20 text-base font-extrabold text-green-900 text-right bg-transparent">
+                            </div>
+                            ${idx >= 5 ? `<button onclick="deleteEquipment('${eq.id}')" class="text-red-500 p-2"><i class="ph-bold ph-trash text-lg"></i></button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateEquipmentRate(eqId, newRate) {
+            const eq = state.equipments.find(e => e.id === eqId);
+            if (eq) {
+                eq.rate = parseFloat(newRate) || 0;
+                saveState();
+                showToast(`${eq.name} ka naya rate ₹${eq.rate} set ho gaya!`);
+            }
+        }
+
+        function openAddEquipmentModal() {
+            document.getElementById('add-eq-modal').classList.remove('hidden');
+        }
+
+        function closeAddEquipmentModal() {
+            document.getElementById('add-eq-modal').classList.add('hidden');
+        }
+
+        function saveNewEquipment() {
+            const name = document.getElementById('new-eq-name').value.trim();
+            const hindi = document.getElementById('new-eq-hindi').value.trim();
+            const unit = document.getElementById('new-eq-unit').value;
+            const rate = parseFloat(document.getElementById('new-eq-rate').value) || 0;
+
+            if (!name || rate <= 0) {
+                showToast("Kripya auzaar ka naam aur sahi rate dalein");
+                return;
+            }
+
+            const newEq = {
+                id: 'eq_' + Date.now(),
+                name: name,
+                hindi: hindi,
+                rate: rate,
+                unit: unit
+            };
+
+            state.equipments.push(newEq);
+            saveState();
+            renderRatesList();
+            closeAddEquipmentModal();
+            document.getElementById('new-eq-name').value = '';
+            document.getElementById('new-eq-hindi').value = '';
+            document.getElementById('new-eq-rate').value = '';
+            showToast(`${name} list mein jud gaya!`);
+        }
+
+        function deleteEquipment(eqId) {
+            state.equipments = state.equipments.filter(e => e.id !== eqId);
+            saveState();
+            renderRatesList();
+            showToast("Auzaar hata diya gaya");
+        }
+
+        // ==================== BACKUP & EXPORT ====================
+        function openBackupModal() {
+            document.getElementById('backup-modal').classList.remove('hidden');
+        }
+
+        function closeBackupModal() {
+            document.getElementById('backup-modal').classList.add('hidden');
+        }
+
+        function exportDataJSON() {
+            const dataStr = JSON.stringify({ equipments: state.equipments, entries: state.entries }, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Tractor_Hisab_Backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            showToast("Backup file download ho rahi hai");
+        }
+
+        function exportDataCSV() {
+            let csv = "Date,Type,Farmer Name,Village,Phone,Equipment,Bigha,Biswa,Qty,Rate,Total Bill,Paid,Note\n";
+            state.entries.forEach(e => {
+                csv += `"${e.date}","${e.type}","${e.farmerName}","${e.village || ''}","${e.phone || ''}","${e.eqName || ''}",${e.bigha || 0},${e.biswa || 0},${e.qty || 0},${e.rate || 0},${e.total || 0},${e.paid || 0},"${e.note || ''}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Tractor_Hisab_Excel_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            showToast("Excel/CSV file download ho rahi hai");
+        }
+
+        function importDataJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.equipments && parsed.entries) {
+                        state.equipments = parsed.equipments;
+                        state.entries = parsed.entries;
+                        saveState();
+                        updateDashboard();
+                        renderRatesList();
+                        renderKhataList();
+                        closeBackupModal();
+                        showToast("Purana data safaltapoorvak restore ho gaya!");
+                    }
+                } catch (err) {
+                    showToast("Galat backup file hai!");
+                }
+            };
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>
